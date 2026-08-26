@@ -1,0 +1,44 @@
+data_sources:
+  imu:
+    source : csv
+    path : "./data/ism6hg256x_2026-08-05_15-34-38.csv"
+    time: { keys: ["point_a_ns"], type: ns}
+
+    loaders:
+      orientation:
+        loader: orientation
+        format: [rot_x, rot_y, rot_z, rot_w]
+
+  optitrack:
+    source : csv
+    path : "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv"
+    time: { keys: ["point_a_windows_time_iso"], type: iso}
+
+    loaders:
+      position:
+        loader: position
+        format: [pos_x, pos_y, pos_z]
+      orientation:
+        loader: orientation
+        format: [rot_x, rot_y, rot_z, rot_w]
+
+
+visualizations:
+    optitrack_plot:
+      loader: TimeSeries
+      depends_on: 
+        - optitrack.position
+
+    optitrack_view:
+      loader: 3DView
+      mesh : cube
+      color : blue
+      depends_on: 
+        - optitrack.position
+        - optitrack.orientation
+
+    diagnostic_view: 
+      loader: TimeSeries
+      depends_on: 
+        - optitrack.orientation
+        - imu.orientation
