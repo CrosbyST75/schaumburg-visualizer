@@ -23,7 +23,7 @@ class OrientationLoader(Loader[Orientation]):
 
         return DataPoint(
                 stream=self.stream_name,
-                timestamp=entry.timestamp,
+                timestamp_ns=entry.timestamp_ns,
                 value=Orientation(x, y, z, w)
                 )
 
@@ -33,6 +33,6 @@ class PositionLoader(Loader[Position]):
 
         return DataPoint(
                 stream=self.stream_name,
-                timestamp=entry.timestamp,
+                timestamp_ns=entry.timestamp_ns,
                 value=Position(x, y, z)
                 )

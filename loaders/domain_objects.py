@@ -1,5 +1,8 @@
-from typing import Any, TypeVar, Generic
+from typing import Any, TypeVar, Generic, Protocol, Self
 from dataclasses import dataclass
+from scipy.spatial.transform import Rotation, Slerp
+class Interpolatable(Protocol):
+    def interpolate(self, other: "Self", alpha : float) -> "Self":...
 
 Timestamp = int
 T = TypeVar("T")
@@ -11,6 +14,17 @@ class Position:
     y : float 
     z : float
 
+    def interpolate(
+            self,
+            other: "Position",
+            alpha: float,
+        ) -> "Position":
+            return Position(
+                x=self.x + (other.x - self.x) * alpha,
+                y=self.y + (other.y - self.y) * alpha,
+                z=self.z + (other.z - self.z) * alpha,
+            )
+
 @dataclass(frozen=True)
 class Orientation:
     """Quaternion orientation"""
@@ -19,16 +33,48 @@ class Orientation:
     z: float
     w: float
 
+    def interpolate(
+        self,
+        other: "Orientation",
+        alpha: float,
+    ) -> "Orientation":
+        """SLERP between this orientation and another."""
+
+        rotations = Rotation.from_quat([
+            [
+                self.x,
+                self.y,
+                self.z,
+                self.w,
+            ],
+            [
+                other.x,
+                other.y,
+                other.z,
+                other.w,
+            ],
+        ])
+
+        slerp = Slerp([0.0, 1.0], rotations)
+
+        result = slerp([alpha])[0]
+        x, y, z, w = result.as_quat()
+
+        return Orientation(x=x, y=y, z=z, w=w)
+
 @dataclass(frozen=True)
 class RawEntry:
     source: str
-    timestamp: Timestamp
+    timestamp_ns: Timestamp
     fields: dict[str, Any]
 
 @dataclass(frozen=True)
-class DataPoint(Generic[T]):
+class DataPoint():
     stream: str
-    timestamp: Timestamp
-    value: T
+    timestamp_ns: Timestamp
+    value: Interpolatable
 
-
+@dataclass(frozen=True)
+class SynchronizedData:
+    timestamp_ns: Timestamp
+    values : dict[str, DataPoint[Any]]

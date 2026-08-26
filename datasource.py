@@ -31,8 +31,13 @@ class CSVDataSource(DataSource):
         with open(self.path, "r", newline="") as f:
             reader = csv.DictReader(f)
 
-            for sequence, row in enumerate(reader):
-                timestamp_value = row[self.time_keys[0]]
+            for _, row in enumerate(reader):
+                timestamp_value = [] 
+                
+                for key in self.time_keys:
+                    if key in row:
+                        timestamp_value.append(row[key])
+
 
                 timestamp = self.time_parser.parse(
                     timestamp_value
@@ -40,7 +45,7 @@ class CSVDataSource(DataSource):
 
                 yield RawEntry(
                     source=self.name,
-                    timestamp=timestamp,
+                    timestamp_ns=timestamp,
                     fields=dict(row),
                 )
 

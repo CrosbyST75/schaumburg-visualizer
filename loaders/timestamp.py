@@ -15,11 +15,16 @@ class TimeParser(ABC):
 # class SecondAndNanosecond(TimeParser):
 #     """Timestamp is already in nanoseconds."""
 
+class SecondAndNanoParser(TimeParser):
+    def parse(self, value : Any) -> Timestamp:
+        return int(value[0]) * 10**9 + int(value[1])
+
 class ISOTimeParser(TimeParser):
     def parse(self, value : Any) -> Timestamp:
-        if isinstance(value, datetime):
-            dt = value
+        iso_time = value[0]
+        if isinstance(iso_time, datetime):
+            dt = iso_time
         else:
-            dt = datetime.fromisoformat(str(value))
+            dt = datetime.fromisoformat(str(iso_time))
 
         return int(dt.timestamp() * 1_000_000_000)
