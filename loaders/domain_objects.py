@@ -4,6 +4,9 @@ from scipy.spatial.transform import Rotation, Slerp
 class Interpolatable(Protocol):
     def interpolate(self, other: "Self", alpha : float) -> "Self":...
 
+class Serializable(Protocol):
+    def serialize(self) -> dict[str, float]:...
+
 Timestamp = int
 T = TypeVar("T")
 
@@ -13,6 +16,9 @@ class Position:
     x : float
     y : float 
     z : float
+
+    def serialize(self) -> dict[str, float]:
+        return {"x" : self.x, "y" : self.y, "z" : self.z}
 
     def interpolate(
             self,
@@ -32,6 +38,9 @@ class Orientation:
     y: float
     z: float
     w: float
+
+    def serialize(self) -> dict[str, float]:
+        return {"x" : self.x, "y" : self.y, "z" : self.z, "w" : self.w}
 
     def interpolate(
         self,

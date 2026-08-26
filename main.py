@@ -8,6 +8,11 @@ from datasource import CSVDataSource
 from loaders.timestamp import ISOTimeParser, TimeParser, SecondAndNanoParser, NanosecondParser
 from loaders.loaders import PositionLoader, OrientationLoader
 import asyncio
+import rerun as rr
+import numpy as np
+
+rr.init("demo", spawn=True)
+rr.log("/", rr.ViewCoordinates.RIGHT_HAND_Z_UP, static=True)
 
 class DiagnosticView:
 
@@ -24,6 +29,26 @@ class DiagnosticView:
 
         for stream, value in data.values.items():
             print(f"  {stream}: {value}")
+
+class SeriesView:
+    def __init__(self, root: str = "robot"):
+        self.root = root
+
+    def update(self, data: SynchronizedData):
+        rr.set_time(
+            "sync_time",
+            timestamp=np.datetime64(data.timestamp_ns, "ns"),
+        )
+        for stream, value in data.values.items():
+            entity_path = f"{self.root}/{stream.replace('.', '/')}"
+            if hasattr(value, "serialize"):
+                for field_name, component in value.serialize().items():
+                    rr.log(f"{entity_path}/{field_name}", rr.Scalars(component))
+            else:
+                rr.log(entity_path, rr.Scalars(value))
+        
+
+
 
 posLoader = PositionLoader(
     stream_name="optitrack.position",
@@ -72,13 +97,15 @@ async def main(sync):
         consume(imu, sync, [imu_orientation_loader]),
     )
 
-
-
 if __name__ == "__main__":
     sync = Synchronizer()
-    diagnostic_view = DiagnosticView()
-    sync.subscribe(
-        streams=["imu.orientation", "optitrack.orientation"],
-        callback=diagnostic_view.update,
-    )
+    # diagnostic_view = DiagnosticView()
+    # sync.subscribe(
+    #     streams=["imu.orientation", "optitrack.orientation"],
+    #     callback=diagnostic_view.update,
+    # )
+    series_view = SeriesView(root="robot")
+    sync.subscribe(streams=["optitrack.orientation"], callback=series_view.update)
+    sync.subscribe(streams=["imu.orientation"], callback=series_view.update)
+    sync.subscribe(streams=["optitrack.position"], callback=series_view.update)
     asyncio.run(main(sync))
