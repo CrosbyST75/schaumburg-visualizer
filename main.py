@@ -5,7 +5,7 @@
 from loaders.domain_objects import DataPoint, Orientation, SynchronizedData
 from sync import Synchronizer
 from datasource import CSVDataSource
-from loaders.timestamp import ISOTimeParser, TimeParser, SecondAndNanoParser
+from loaders.timestamp import ISOTimeParser, TimeParser, SecondAndNanoParser, NanosecondParser
 from loaders.loaders import PositionLoader, OrientationLoader
 import asyncio
 
@@ -26,33 +26,37 @@ class DiagnosticView:
             print(f"  {stream}: {value}")
 
 posLoader = PositionLoader(
-        stream_name="optitrack.position",
-        format=["pos_x", "pos_y", "pos_z"],
-        )
-
+    stream_name="optitrack.position",
+    format=["pos_x", "pos_y", "pos_z"],
+)
 orientationLoader = OrientationLoader(
-        stream_name="optitrack.orientation",
-        format=["rot_x", "rot_y", "rot_z", "rot_w"],
-        )
-async def consume(source, limit=5):
+    stream_name="optitrack.orientation",
+    format=["rot_x", "rot_y", "rot_z", "rot_w"],
+)
+imu_orientation_loader = OrientationLoader(
+    stream_name="imu.orientation",
+    format=["quat_x", "quat_y", "quat_z", "quat_w"],
+)
+
+async def consume(source, sync, loaders, limit=None):
     count = 0
     async for entry in source.entries():
-        print(f"source:    {entry.source}")
-        print(f"timestamp: {entry.timestamp_ns}")
-        print(f"fields:    {entry.fields}")
-        print("====")
+        for loader in loaders:
+            point = loader.load(entry)
+            if point is not None:
+                sync.add(loader.stream_name, point)
         count += 1
-        if count >= limit:
+        if limit is not None and count >= limit:
             break
 
-async def main():
-    parse = ISOTimeParser()
+async def main(sync):
+    parse = NanosecondParser()
     second_nano = SecondAndNanoParser()
 
     optitrack = CSVDataSource(
         "optitrack",
         "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv",
-        ["point_a_windows_time_iso"],
+        ["point_a_windows_time_ns"],
         time_parser=parse,
     )
 
@@ -64,8 +68,8 @@ async def main():
     )
 
     await asyncio.gather(
-        consume(optitrack),
-        consume(imu),
+        consume(optitrack, sync, [posLoader, orientationLoader]),
+        consume(imu, sync, [imu_orientation_loader]),
     )
 
 
@@ -73,51 +77,8 @@ async def main():
 if __name__ == "__main__":
     sync = Synchronizer()
     diagnostic_view = DiagnosticView()
-
     sync.subscribe(
-        streams=[
-            "imu.orientation",
-            "optitrack.orientation",
-        ],
+        streams=["imu.orientation", "optitrack.orientation"],
         callback=diagnostic_view.update,
     )
-    sync.add(
-        "imu.orientation",
-        DataPoint(
-            stream="orientation",
-            timestamp_ns=0,
-            value=Orientation(
-                0.0, 0.0, 0.0, 1.0
-            ),
-        ),
-    )
-
-    sync.add(
-        "imu.orientation",
-        DataPoint(
-            stream="orientation",
-            timestamp_ns=1_000_000_000,
-            value=Orientation(
-                0.0,
-                0.0,
-                0.70710678,
-                0.70710678,
-            ),
-        ),
-    )
-
-    # OptiTrack
-    sync.add(
-        "optitrack.orientation",
-        DataPoint(
-            stream="orientation",
-            timestamp_ns=500_000_000,
-            value=Orientation(
-                0.0,
-                0.0,
-                0.38268343,
-                0.92387953,
-            ),
-        ),
-    )
-    asyncio.run(main())
+    asyncio.run(main(sync))

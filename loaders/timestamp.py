@@ -19,6 +19,10 @@ class SecondAndNanoParser(TimeParser):
     def parse(self, value : Any) -> Timestamp:
         return int(value[0]) * 10**9 + int(value[1])
 
+class NanosecondParser(TimeParser):
+    def parse(self, value : Any) -> Timestamp:
+        return int(value[0])
+
 class ISOTimeParser(TimeParser):
     def parse(self, value : Any) -> Timestamp:
         iso_time = value[0]
