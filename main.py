@@ -30,6 +30,57 @@ class DiagnosticView:
         for stream, value in data.values.items():
             print(f"  {stream}: {value}")
 
+REMAP_MATRIX = np.array([
+    [0, 0, 1],   # world x <- sensor z
+    [1, 0, 0],   # world y <- sensor x
+    [0, 1, 0],   # world z <- sensor y
+])
+
+class Render_3D():
+    def __init__(self, position_stream: str, orientation_stream: str, root: str = "robot/body"):
+
+        self.position_stream = position_stream
+        self.orientation_stream = orientation_stream
+        self.root = root
+        self.entity_path = f"{root}/box"
+        rr.log(
+                root,
+                rr.Transform3D(
+                    rotation=rr.RotationAxisAngle(axis=[1, 0, 0], degrees=90),
+                ),
+                static=True,
+                )
+
+        rr.log(
+                self.entity_path,
+                rr.Boxes3D(half_sizes=[0.2, 0.2, 0.2], colors=[255, 0, 0], fill_mode=rr.components.FillMode.Solid),
+                # rr.Transform3D(
+                #     rotation=rr.RotationAxisAngle(axis=[1, 0, 0], degrees=90),
+                #     ),
+                rr.TransformAxes3D(0.5),
+                static=True
+                )
+
+    def update(self, data: SynchronizedData):
+        position = data.values.get(self.position_stream)
+        orientation = data.values.get(self.orientation_stream)
+        if position is None or orientation is None:
+            return
+
+        rr.set_time("sync_time", timestamp=np.datetime64(data.timestamp_ns, "ns"))
+        rr.log(
+            self.entity_path,
+            rr.Transform3D(
+                translation=[position.x, position.y, position.z],
+                rotation=rr.Quaternion(
+                    xyzw=[orientation.x, orientation.y, orientation.z, orientation.w]
+                ),
+            ),
+        )
+
+
+
+
 class SeriesView:
     def __init__(self, root: str = "robot"):
         self.root = root
@@ -104,6 +155,11 @@ if __name__ == "__main__":
     #     streams=["imu.orientation", "optitrack.orientation"],
     #     callback=diagnostic_view.update,
     # )
+    robot = Render_3D(position_stream="optitrack.position", orientation_stream="optitrack.orientation")
+    sync.subscribe(
+        streams=["optitrack.position", "optitrack.orientation"],
+        callback=robot.update,
+    )
     series_view = SeriesView(root="robot")
     sync.subscribe(streams=["optitrack.orientation"], callback=series_view.update)
     sync.subscribe(streams=["imu.orientation"], callback=series_view.update)
