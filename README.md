@@ -1,6 +1,10 @@
 # Standardized Robotics Data / Visualization Platform
 
+## Data Sources
+A data source is any type of file that  
 ToDo's For This Week
-- Generalize Out the Data Pipeline to the key concepts
-- Replace the one shot script with a more robust feature set
-- Get some tests working
+- DAG viewer or builder
+- Network lag?
+- Config Builder
+
+Config construction should also build out the entity path

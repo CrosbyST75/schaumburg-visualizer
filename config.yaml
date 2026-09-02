@@ -4,7 +4,7 @@ data_sources:
     path : "./data/ism6hg256x_2026-08-05_15-34-38.csv"
     time: { keys: ["point_a_ns"], type: ns}
 
-    loaders:
+    outputs:
       orientation:
         loader: orientation
         format: [rot_x, rot_y, rot_z, rot_w]
@@ -12,9 +12,9 @@ data_sources:
   optitrack:
     source : csv
     path : "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv"
-    time: { keys: ["point_a_windows_time_iso"], type: iso}
+    time: { keys: ["point_a_windows_time_ns"], type: iso}
 
-    loaders:
+    outputs:
       position:
         loader: position
         format: [pos_x, pos_y, pos_z]
@@ -27,12 +27,14 @@ visualizations:
     optitrack_plot:
       loader: TimeSeries
       depends_on: 
-        - optitrack.position
+        - optitrack/position
 
     optitrack_view:
       loader: 3DView
-      mesh : cube
-      color : blue
+      config:
+        color : [255, 0, 0]
+        fill_mode: TransparentFillMajorWireframe
+        size : [1, 2, 3]
       depends_on: 
         - optitrack.position
         - optitrack.orientation

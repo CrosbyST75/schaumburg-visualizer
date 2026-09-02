@@ -2,17 +2,17 @@
 # Load timestamp
 # Load grouped data
 
+from pathlib import Path
+from pipeline_builder import build_graph
 from loaders.domain_objects import DataPoint, Orientation, SynchronizedData
 from sync import Synchronizer
-from datasource import CSVDataSource
+from sources.datasource import CSVDataSource
 from loaders.timestamp import ISOTimeParser, TimeParser, SecondAndNanoParser, NanosecondParser
 from loaders.loaders import PositionLoader, OrientationLoader
 import asyncio
 import rerun as rr
 import numpy as np
 
-rr.init("demo", spawn=True)
-rr.log("/", rr.ViewCoordinates.RIGHT_HAND_Z_UP, static=True)
 
 class DiagnosticView:
 
@@ -149,19 +149,18 @@ async def main(sync):
     )
 
 if __name__ == "__main__":
-    sync = Synchronizer()
-    # diagnostic_view = DiagnosticView()
+    build_graph(Path("./config.yaml"))
+
+    # rr.init("demo", spawn=True)
+    # rr.log("/", rr.ViewCoordinates.RIGHT_HAND_Z_UP, static=True)
+    # sync = Synchronizer()
+    # robot = Render_3D(position_stream="optitrack.position", orientation_stream="optitrack.orientation")
     # sync.subscribe(
-    #     streams=["imu.orientation", "optitrack.orientation"],
-    #     callback=diagnostic_view.update,
+    #     streams=["optitrack.position", "optitrack.orientation"],
+    #     callback=robot.update,
     # )
-    robot = Render_3D(position_stream="optitrack.position", orientation_stream="optitrack.orientation")
-    sync.subscribe(
-        streams=["optitrack.position", "optitrack.orientation"],
-        callback=robot.update,
-    )
-    series_view = SeriesView(root="robot")
-    sync.subscribe(streams=["optitrack.orientation"], callback=series_view.update)
-    sync.subscribe(streams=["imu.orientation"], callback=series_view.update)
-    sync.subscribe(streams=["optitrack.position"], callback=series_view.update)
-    asyncio.run(main(sync))
+    # series_view = SeriesView(root="robot")
+    # sync.subscribe(streams=["optitrack.orientation"], callback=series_view.update)
+    # sync.subscribe(streams=["imu.orientation"], callback=series_view.update)
+    # sync.subscribe(streams=["optitrack.position"], callback=series_view.update)
+    # asyncio.run(main(sync))
