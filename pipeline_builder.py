@@ -3,17 +3,15 @@
 """
 from collections import defaultdict
 from registry import create_loader
+from loaders.base import Loader
 from loaders.timestamp import TimeParser, SecondAndNanoParser, ISOTimeParser
 from sources.datasource import DataSource, CSVDataSource
 from pathlib import Path
-
 import yaml
 
 # Produces a DAG pipeline
 # Tool to validate the DAG as well
-
-
-# TODO replace with factory commands
+# TODO replace with plugin commands
 def _create_datasource(name : str, 
                        source : str, 
                        path : str,
@@ -44,13 +42,18 @@ def _parse_data_source(name, data_source):
     ds = _create_datasource(name, source, path, time_parser, time_keys)
 
     outputs = data_source["outputs"]
-    source_loaders : dict[str, Loader] = defaultdict()
+    source_loaders : dict[str, Loader] = {}
     for out_name, out_data in outputs.items():
-        source_loaders[out_name] = create_loader(out_data["loader"], f"{name}.{out_name}", out_data["format"])
+        source_loaders[out_name], outType = create_loader(out_data["loader"], f"{name}.{out_name}", out_data["format"])
 
     print(source_loaders)
+    print(outType)
+    return ds, source_loaders
 
     
+def _resolve_dependencies(dict_sources):...
+    # Here we are looking at the outputs from the requested sources
+    # and veryifying compatibility with the viewer
 def _parse_visualization(name, view, synch):...
 
 def build_graph(yaml_filepath : Path, entity_root : str = "robot"):

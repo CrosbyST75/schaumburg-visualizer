@@ -3,7 +3,7 @@ from .base import Loader
 from .domain_objects import RawEntry, DataPoint, Orientation, Position
 
 
-@loader("orientation")
+@loader("orientation", Orientation)
 class OrientationLoader(Loader[Orientation]):
     def load(self, entry: RawEntry) -> DataPoint[Orientation]:
         x, y, z, w = (float(entry.fields[k]) for k in self.format)
@@ -14,7 +14,7 @@ class OrientationLoader(Loader[Orientation]):
                 value=Orientation(x, y, z, w)
                 )
 
-@loader("position")
+@loader("position", Position)
 class PositionLoader(Loader[Position]):
     def load(self, entry: RawEntry) -> DataPoint[Position]:
         x, y, z = (float(entry.fields[k]) for k in self.format)

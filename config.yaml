@@ -27,7 +27,7 @@ visualizations:
     optitrack_plot:
       loader: TimeSeries
       depends_on: 
-        - optitrack/position
+        - optitrack.position
 
     optitrack_view:
       loader: 3DView

@@ -36,6 +36,7 @@ REMAP_MATRIX = np.array([
     [0, 1, 0],   # world z <- sensor y
 ])
 
+# views should take in a config (dict)
 class Render_3D():
     def __init__(self, position_stream: str, orientation_stream: str, root: str = "robot/body"):
 
@@ -78,9 +79,6 @@ class Render_3D():
             ),
         )
 
-
-
-
 class SeriesView:
     def __init__(self, root: str = "robot"):
         self.root = root
@@ -97,8 +95,6 @@ class SeriesView:
                     rr.log(f"{entity_path}/{field_name}", rr.Scalars(component))
             else:
                 rr.log(entity_path, rr.Scalars(value))
-        
-
 
 
 posLoader = PositionLoader(
