@@ -9,7 +9,7 @@ from sync import Synchronizer
 from sources.datasource import CSVDataSource
 from loaders.timestamp import ISOTimeParser, TimeParser, SecondAndNanoParser, NanosecondParser
 from loaders.loaders import PositionLoader, OrientationLoader
-from views.base import TimeSeries, SpatialView
+from views.views import TimeSeries, SpatialView
 import asyncio
 import rerun as rr
 import numpy as np

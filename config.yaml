@@ -36,7 +36,7 @@ visualizations:
         fill_mode: TransparentFillMajorWireframe
         size : [1, 2, 3]
       depends_on: 
-        position:     optitrack.orientation
+        position:     optitrack.position
         orientation:  optitrack.orientation
 
     # diagnostic_view: 

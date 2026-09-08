@@ -1,7 +1,8 @@
 """Utilities for constructing a Visualization pipeline DAG from a yaml config file.
 
 """
-from views.registry import visual, _VISUAL_REGISTRY
+from sync import Synchronizer
+from views.registry import visual, create_view
 from typing import Any
 from collections import defaultdict
 from registry import create_loader
@@ -56,22 +57,22 @@ def _parse_data_source(name, data_source):
     return ds, source_loaders
 
     
-def _resolve_dependencies(dict_sources, type_reqs, bindings):
-    if len(bindings) != len(type_reqs):
-        raise ValueError("Incorrect number of dependencies")
-
-    for name, pointer_to_type in bindings.items():
-        if name not in type_reqs:
-            raise ValueError("The key does not exist for this view")
-
-        source, output = pointer_to_type.split(".")
-        outType = dict_sources[source][output][1]
-
-        if not issubclass(outType, type_reqs[name]):
-            print(outType)
-            print(type_reqs[name])
-            raise ValueError("Dependency does not produce the desired type")
-    print("All good!")
+# def _resolve_dependencies(dict_sources, type_reqs, bindings):
+#     if len(bindings) != len(type_reqs):
+#         raise ValueError("Incorrect number of dependencies")
+#
+#     for name, pointer_to_type in bindings.items():
+#         if name not in type_reqs:
+#             raise ValueError("The key does not exist for this view")
+#
+#         source, output = pointer_to_type.split(".")
+#         outType = dict_sources[source][output][1]
+#
+#         if not issubclass(outType, type_reqs[name]):
+#             print(outType)
+#             print(type_reqs[name])
+#             raise ValueError("Dependency does not produce the desired type")
+#     print("All good!")
 
     # Given a dependcy table and our source table
     # Look up item in table and verify it exists
@@ -84,6 +85,9 @@ def _parse_visualization(name, view, sync):...
     # Verify they exist and resolve outputs outputs
 
 def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
+
+    sync = Synchronizer()
+
     with open(yaml_filepath, 'r') as file:
         config = yaml.safe_load(file)          # renamed from `data`
 
@@ -99,10 +103,11 @@ def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
 
     visual_yaml = config.get("visualizations")    # now reads the real top-level dict
     for viz_name, viz_cfg in visual_yaml.items():  # renamed here too, same bug risk
-        print(_VISUAL_REGISTRY)
-        _, reqs = _VISUAL_REGISTRY[viz_cfg["loader"]]
+        # print(_VISUAL_REGISTRY)
+        # view, reqs = _VISUAL_REGISTRY[viz_cfg["loader"]]
         deps = viz_cfg["depends_on"]
-        _resolve_dependencies(source_table, reqs, deps)
+        create_view("sample_path", viz_cfg["loader"], source_table, deps, None)
+
 
     # Load data sources
     # Expose capabilities

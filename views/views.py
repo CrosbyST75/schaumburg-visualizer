@@ -5,15 +5,13 @@ from typing import Protocol
 import rerun as rr
 import numpy as np
 
-class View(Protocol):
-    def __init__(self, entity_path : str, bindings : dict[str, str],  config : dict):...
-    def update(self, data: SynchronizedData):...
-
-
 @visual("TimeSeries", {"serial" : Serializable})
 class TimeSeries:
-    def __init__(self, entity_path: str, config : dict):
+    def __init__(self, entity_path, bindings: dict[str, str], config):
+
         self.entity_path : str = entity_path
+        self.bindings = bindings
+        self.config = config
 
     def update(self, data: SynchronizedData):
         # TODO make a rerun logging singleton
@@ -33,7 +31,7 @@ class SpatialView:
     def __init__(self, entity_path, bindings: dict[str, str], config):
         self.entity_path = entity_path
         self.config = config
-        self.bindings = bindings  # {"position": "optitrack.position", ...}
+        self.bindings = bindings  
 
     def update(self, data: SynchronizedData):
         pos = data.values[self.bindings["position"]]
