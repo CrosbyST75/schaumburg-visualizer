@@ -1,15 +1,10 @@
 from typing import Any
-from .base import View
 
 # List of input variables
-VIEW_REGISTRY: dict[str, tuple[type[View], list[Any]]] = {}
+_VISUAL_REGISTRY: dict[str, tuple[type, dict[str, type]]] = {}
 
-def visual(name: str, inputs: list[type[Any]]):
-    def decorator(cls: type[View]) -> type[View]:
-        if name in VIEW_REGISTRY:
-            raise ValueError(f"View already registered: {name!r}")
-
-        VIEW_REGISTRY[name] = (cls, inputs)
+def visual(name: str, schema: dict[str, type]):
+    def wrap(cls):
+        _VISUAL_REGISTRY[name] = (cls, schema)
         return cls
-
-    return decorator
+    return wrap

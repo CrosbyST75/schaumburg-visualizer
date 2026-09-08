@@ -27,7 +27,7 @@ visualizations:
     optitrack_plot:
       loader: TimeSeries
       depends_on: 
-        - optitrack.position
+        serial: optitrack.position
 
     optitrack_view:
       loader: 3DView
@@ -36,11 +36,11 @@ visualizations:
         fill_mode: TransparentFillMajorWireframe
         size : [1, 2, 3]
       depends_on: 
-        - optitrack.position
-        - optitrack.orientation
+        position:     optitrack.orientation
+        orientation:  optitrack.orientation
 
-    diagnostic_view: 
-      loader: TimeSeries
-      depends_on: 
-        - optitrack.orientation
-        - imu.orientation
+    # diagnostic_view: 
+    #   loader: TimeSeries
+    #   depends_on: 
+    #     orientation_1:  optitrack.orientation
+    #     orientation_2: imu.orientation

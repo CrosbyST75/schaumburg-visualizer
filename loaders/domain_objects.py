@@ -1,9 +1,11 @@
-from typing import Any, TypeVar, Generic, Protocol, Self
+from typing import Any, TypeVar, Generic, Protocol, Self, runtime_checkable
 from dataclasses import dataclass
 from scipy.spatial.transform import Rotation, Slerp
+
+@runtime_checkable
 class Interpolatable(Protocol):
     def interpolate(self, other: "Self", alpha : float) -> "Self":...
-
+@runtime_checkable
 class Serializable(Protocol):
     def serialize(self) -> dict[str, float]:...
 
