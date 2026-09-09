@@ -2,17 +2,17 @@ data_sources:
   imu:
     source : csv
     path : "./data/ism6hg256x_2026-08-05_15-34-38.csv"
-    time: { keys: ["point_a_ns"], type: ns}
+    time: { keys: ["timestamp_s", "timestamp_ns"], type: ns}
 
     outputs:
       orientation:
         loader: orientation
-        format: [rot_x, rot_y, rot_z, rot_w]
+        format: [quat_x, quat_y, quat_z, quat_w]
 
   optitrack:
     source : csv
     path : "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv"
-    time: { keys: ["point_a_windows_time_ns"], type: iso}
+    time: { keys: ["point_a_windows_time_iso"], type: iso}
 
     outputs:
       position:

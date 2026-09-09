@@ -37,5 +37,6 @@ class SpatialView:
         pos = data.values[self.bindings["position"]]
         orient = data.values[self.bindings["orientation"]]
         rr.log(self.entity_path, rr.Transform3D(
-            translation=pos.as_array(), rotation=orient.as_quat()
+            translation=[pos.x, pos.y, pos.z], 
+            rotation=rr.Quaternion(xyzw=[orient.x,orient.y, orient.z, orient.w])
         ))
