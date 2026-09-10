@@ -1,3 +1,4 @@
+from PIL.ImageColor import colormap
 from views.registry import visual
 from loaders.domain_objects import SynchronizedData, Serializable, Position, Orientation
 from typing import Protocol
@@ -34,10 +35,31 @@ class TimeSeries:
 @visual("3DView", {"position": Position, "orientation": Orientation})
 class SpatialView:
     def __init__(self, entity_path, bindings: dict[str, str], config):
-        self.entity_path = entity_path
+        self.entity_path = f"{entity_path}/box"
         self.config = config
-        self.bindings = bindings  
+        self.bindings = bindings
         # Parse config
+        # Configs with defaults
+        color = self.config["color"]
+        size = self.config["size"]
+        fill_mode = self.config["fill_mode"]
+        rr.log(
+                entity_path,
+                rr.Transform3D(
+                    rotation=rr.RotationAxisAngle(axis=[1, 0, 0], degrees=90),
+                ),
+                static=True,
+                )
+
+        rr.log(
+                self.entity_path,
+                rr.Boxes3D(half_sizes=size,
+                           colors=color,
+                           fill_mode=rr.components.FillMode.Solid
+                           ),
+                rr.TransformAxes3D(0.5),
+                static=True
+                )
 
     def update(self, data: SynchronizedData):
         pos = data.values[self.bindings["position"]]

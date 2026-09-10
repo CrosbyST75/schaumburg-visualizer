@@ -8,7 +8,7 @@ from typing import Any
 from collections import defaultdict
 from registry import create_loader
 from loaders.base import Loader
-from loaders.timestamp import TimeParser, SecondAndNanoParser, ISOTimeParser
+from loaders.timestamp import TimeParser, SecondAndNanoParser, ISOTimeParser, NanosecondParser
 from sources.datasource import DataSource, CSVDataSource
 from pathlib import Path
 import yaml
@@ -31,6 +31,8 @@ def _create_timestamp_parser(type : str) -> TimeParser:
         return SecondAndNanoParser()
     elif type == "iso":
         return ISOTimeParser()
+    elif type == "epoch_ns":
+        return NanosecondParser()
 
     raise ValueError(f"{type} is not a valid time format")
     
@@ -116,7 +118,7 @@ def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
     for viz_name, viz_cfg in visual_yaml.items():  # renamed here too, same bug risk
         deps = viz_cfg["depends_on"]
         # How do I mark entity path
-        view = create_view(f"{entity_root}/{viz_name}", viz_cfg["loader"], source_table, deps, None)
+        view = create_view(f"{entity_root}/{viz_name}", viz_cfg["loader"], source_table, deps, viz_cfg["config"])
         dag.add_view(deps.values() ,view)
 
     asyncio.run(dag.run())

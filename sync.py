@@ -17,6 +17,7 @@ class Synchronizer:
         self.subscribers: list[_Subscription] = []
 
     def subscribe(self, streams: list[str], callback):
+        print(f"Subscribing w/ streams {streams}")
         self.subscribers.append(_Subscription(streams, callback))
 
     def add(self, stream: str, point: DataPoint):
@@ -58,7 +59,9 @@ class Synchronizer:
         before = None
         before_idx = start_idx
         after = None
+
         for i in range(start_idx, len(buffer)):
+
             point = buffer[i]
             if point.timestamp_ns <= timestamp_ns:
                 before = point
@@ -66,6 +69,7 @@ class Synchronizer:
             if point.timestamp_ns >= timestamp_ns:
                 after = point
                 break
+
         if before is None or after is None:
             return None
         if before.timestamp_ns == after.timestamp_ns:
