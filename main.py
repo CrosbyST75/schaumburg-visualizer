@@ -147,6 +147,8 @@ async def main(sync):
     )
 
 if __name__ == "__main__":
+    rr.init("demo", spawn=True)
+    rr.log("/", rr.ViewCoordinates.RIGHT_HAND_Z_UP, static=True)
     build_graph(Path("./config.yaml"))
 
     # rr.init("demo", spawn=True)

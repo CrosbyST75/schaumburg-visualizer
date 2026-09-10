@@ -101,7 +101,7 @@ def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
     data_source_list = []
     for source_name, source_cfg in data_sources_yaml.items():   # renamed
         entity_path = f"{entity_root}/{source_name}"
-        # print(entity_path)
+        print(entity_path)
         # print(source_cfg)
         data_source, loader_list, lookup_table = _parse_data_source(source_name, source_cfg)
         data_source_list.append(data_source)
@@ -115,7 +115,8 @@ def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
     # Naming convention needs to be ironed out for rendering to screen
     for viz_name, viz_cfg in visual_yaml.items():  # renamed here too, same bug risk
         deps = viz_cfg["depends_on"]
-        view = create_view("sample_path", viz_cfg["loader"], source_table, deps, None)
+        # How do I mark entity path
+        view = create_view(f"{entity_root}/{viz_name}", viz_cfg["loader"], source_table, deps, None)
         dag.add_view(deps.values() ,view)
 
     asyncio.run(dag.run())
