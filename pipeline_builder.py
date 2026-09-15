@@ -13,6 +13,9 @@ from sources.datasource import DataSource, CSVDataSource
 from pathlib import Path
 import yaml
 
+
+import rerun as rr
+import rerun.blueprint as rrb
 # Produces a DAG pipeline
 # Tool to validate the DAG as well
 # TODO replace with plugin commands
@@ -115,12 +118,18 @@ def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
     visual_yaml = config.get("visualizations")    # now reads the real top-level dict
 
     # Naming convention needs to be ironed out for rendering to screen
+    visuals = []
     for viz_name, viz_cfg in visual_yaml.items():  # renamed here too, same bug risk
         deps = viz_cfg["depends_on"]
         # How do I mark entity path
         view = create_view(f"{entity_root}/{viz_name}", viz_cfg["loader"], source_table, deps, viz_cfg["config"])
         dag.add_view(deps.values() ,view)
+        visuals.append(view)
 
+    
+    views = [v.blueprint() for v in visuals]
+    blueprint = rrb.Blueprint(rrb.Grid(*views))
+    rr.send_blueprint(blueprint)
     asyncio.run(dag.run())
     # This has built out a compatible system.
     # graph construction should produce an item that can be used to start the process

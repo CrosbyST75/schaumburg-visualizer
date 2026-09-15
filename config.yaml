@@ -24,36 +24,21 @@ data_sources:
 
 
 visualizations:
-    # optitrack_plot:
-    #   loader: TimeSeries
-    #   config:
-    #     frame : hello
-    #   depends_on: 
-    #     serial: optitrack.orientation
+    optitrack_plot:
+      loader: TimeSeries
+      config:
+        frame : hello
+      depends_on: 
+        serial: imu.orientation
 
     optitrack_view:
       loader: 3DView
       config:
-        frame : ["x", "-z", "y"]
-        color : [255, 0, 0]
-        fill_mode: TransparentFillMajorWireframe
-        size : [0.2, 0.2, 0.2]
-      depends_on: 
-        position:     optitrack.position
-        orientation:  optitrack.orientation
-
-    imu_view:
-      loader: 3DView
-      config:
-        frame : ["x", "-z", "y"]
+        frame : [0, 0, 1]
+        # flag : True
         color : [0, 255, 0]
         fill_mode: TransparentFillMajorWireframe
         size : [0.2, 0.2, 0.2]
       depends_on: 
         position:     optitrack.position
-        orientation:  imu.orientation
-    # diagnostic_view: 
-    #   loader: TimeSeries
-    #   depends_on: 
-    #     orientation_1:  optitrack.orientation
-    #     orientation_2: imu.orientation
+        orientation:  optitrack.orientation

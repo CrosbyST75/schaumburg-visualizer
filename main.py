@@ -31,11 +31,6 @@ class DiagnosticView:
         for stream, value in data.values.items():
             print(f"  {stream}: {value}")
 
-REMAP_MATRIX = np.array([
-    [0, 0, 1],   # world x <- sensor z
-    [1, 0, 0],   # world y <- sensor x
-    [0, 1, 0],   # world z <- sensor y
-])
 
 
 # views should take in a config (dict)

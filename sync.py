@@ -1,7 +1,7 @@
 from typing import Optional
 from loaders.domain_objects import DataPoint, SynchronizedData
 
-
+# TODO fix stalling bug, if we declare an output to a multi-out source then it breaks
 class _Subscription:
     def __init__(self, streams: list[str], callback):
         self.streams = streams

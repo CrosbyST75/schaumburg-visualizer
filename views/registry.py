@@ -1,9 +1,12 @@
 from loaders.domain_objects import SynchronizedData
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
+import rerun.blueprint as rrb
 
+@runtime_checkable
 class View(Protocol):
     def __init__(self, entity_path : str, bindings : dict[str, str],  config : dict):...
     def update(self, data: SynchronizedData):...
+    def blueprint(self) -> rrb.View:...
 
 # List of input variables
 _VISUAL_REGISTRY: dict[str, tuple[type[View], dict[str, type]]] = {}
