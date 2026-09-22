@@ -92,6 +92,13 @@ class DAG:
             if limit is not None and count >= limit:
                 break
 
+# processor(dict, bindings)
+# processor.add(dp) -> output for visualizer.
+# source.create_publisher("topic", type, q)
+# filter_class.create_subscription("topic", type, q)
+# filter_class.create_publisher("topic", [type, type], q)
+# source publishes a topic
+# filter cb() 
 
 def build_graph(yaml_filepath: Path, entity_root: str = "robot"):
 
