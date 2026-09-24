@@ -257,4 +257,5 @@ if __name__ == "__main__":
     asyncio.run(run_sources([opti_csv, imu_csv]))
     sync_node.close()
     # print(view.frame_count, sync_node.stats())
+    # Still need a way to read the config
 

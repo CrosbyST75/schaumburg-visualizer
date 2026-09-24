@@ -85,7 +85,6 @@ class Broker:
 
         return warnings
 
-
 class Subscription:
     """
     Represents a subscription to a single topic.
@@ -115,7 +114,6 @@ class Subscription:
 
     def unsubscribe(self):
         self.broker._remove_sub(self)
-
 
 class Publisher:
     def __init__(self, broker : Broker, topic : str, owner : "Node"):
