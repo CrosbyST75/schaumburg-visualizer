@@ -5,6 +5,12 @@ sources:
       config:
         filepath: "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv"
         time: { keys: ["point_a_windows_time_ns"], type: epoch_ns}
+
+    - type: csv
+      name: /imu/raw_entry
+      config:
+        filepath: "./data/ism6hg256x_2026-08-05_15-34-38.csv"
+        time: { keys: ["timestamp_s", "timestamp_ns"], type: ns}
 # A loader listens to a source and serializes the data for the other nodes to do work on
 loaders:
   - type: position
@@ -18,6 +24,13 @@ loaders:
     config:
       input_topic: /optitrack/raw_entry
       format: [rot_x, rot_y, rot_z, rot_w]
+
+  # Imu Loaders
+  - type: orientation
+    name: /imu/orientation
+    config:
+      input_topic: /imu/raw_entry
+      format: [quat_x, quat_y, quat_z, quat_w]
 
 # Filters change or delay the data before the visuals for some purpose
 # Below we are making sure the pose is transformed to the world coordinate frame and then combining the two outputs
@@ -58,3 +71,13 @@ visuals:
       size : [0.2, 0.2, 0.2]
       color : [0, 255, 0]
       fill : Transparent
+
+  - type: time_series
+    name: /robot/ground_truth/position
+    config:
+      input_topic: /robot/position_sensor_to_world
+        
+  - type: time_series
+    name: /robot/imu/orientation
+    config:
+      input_topic: /imu/orientation

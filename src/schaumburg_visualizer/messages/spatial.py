@@ -13,6 +13,11 @@ class Position:
     def to_homogenous_vector(self) -> np.ndarray:
         return np.array([self.x, self.y, self.z, 1.0])
 
+    def serialize(self) -> dict[str, float]:
+        return {"x" : self.x, "y" : self.y, "z" : self.z}
+    def get_time_ns(self) -> int:
+        return self.timestamp_ns
+
 
 @dataclass(frozen=True)
 class Orientation:
@@ -29,3 +34,8 @@ class Orientation:
     def from_rotation_matrix(cls, R: np.ndarray, timestamp_ns: Timestamp) -> "Orientation":
         x, y, z, w = Rot.from_matrix(R).as_quat()
         return cls(x=x, y=y, z=z, w=w, timestamp_ns=timestamp_ns)
+
+    def serialize(self) -> dict[str, float]:
+        return {"x" : self.x, "y" : self.y, "z" : self.z, "w" : self.w}
+    def get_time_ns(self) -> int:
+        return self.timestamp_ns
