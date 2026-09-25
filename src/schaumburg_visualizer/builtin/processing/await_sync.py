@@ -1,7 +1,10 @@
+from src.schaumburg_visualizer.core.registry import register_node
 from typing import override
 from collections import deque
 from ...core import Node, Broker, Subscription
 
+
+@register_node("filter", "approx_time_sync")
 class AproxTimeSync(Node):
     """
     Approximately time-synchronizes messages across multiple topics.
@@ -24,34 +27,31 @@ class AproxTimeSync(Node):
         self,
         name: str,
         broker: Broker,
-        topics: list[str],
-        output_topic: str,
-        slop_ns: int = 20_000_000,
-        max_queue_size: int = 100_000,
+        cfg : dict
     ):
         super().__init__(name, broker)
  
-        self.topics = topics
-        self.slop_ns = slop_ns
-        self.max_queue_size = max_queue_size
+        self.cfg = AproxTimeSyncConfig(cfg)
+        self.topics = self.cfg.input_topics
+        self.slop_ns = self.cfg.slop_ns
+        self.max_queue_size = self.cfg.max_queue_size
  
-        self.queues: list[deque] = [deque() for _ in topics]
+        self.queues: list[deque] = [deque() for _ in self.topics]
         self.closed = False
  
-        # Diagnostics -- cheap, and the only way to tell a sync problem
-        # from a data problem after the fact.
+        # Diagnostics tooling can ignore
         self.emitted = 0
         self.dropped = 0
         self.overflowed = 0
  
-        self.pub = self.declare_publisher(output_topic)
+        self.pub = self.declare_publisher(self.cfg.output_topic)
  
         self.subs: list[Subscription] = [
             self.declare_subscription(
                 topic,
                 lambda msg, index=index: self.sample_callback(index, msg),
             )
-            for index, topic in enumerate(topics)
+            for index, topic in enumerate(self.topics)
         ]
  
     def sample_callback(self, index, msg):
@@ -127,3 +127,10 @@ class AproxTimeSync(Node):
             "overflowed": self.overflowed,
             "queued": [len(queue) for queue in self.queues],
         }
+
+class AproxTimeSyncConfig:
+    def __init__(self, cfg : dict):
+        self.input_topics : list[str] = cfg["input_topics"]
+        self.output_topic : str = cfg["output_topic"]
+        self.slop_ns : int = cfg.get("slop_ns", 20_000_000)
+        self.max_queue_size : int = cfg.get("max_queue_size", 100_000)

@@ -1,44 +1,60 @@
-data_sources:
-  imu:
-    source : csv
-    path : "./data/ism6hg256x_2026-08-05_15-34-38.csv"
-    time: { keys: ["timestamp_s", "timestamp_ns"], type: ns}
-
-    outputs:
-      orientation:
-        loader: orientation
-        format: [quat_x, quat_y, quat_z, quat_w]
-
-  optitrack:
-    source : csv
-    path : "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv"
-    time: { keys: ["point_a_windows_time_ns"], type: epoch_ns}
-
-    outputs:
-      position:
-        loader: position
-        format: [pos_x, pos_y, pos_z]
-      orientation:
-        loader: orientation
-        format: [rot_x, rot_y, rot_z, rot_w]
-
-
-visualizations:
-    optitrack_plot:
-      loader: TimeSeries
+# A source it the location you are pulling data from in this case it is a csv
+sources:
+    - type: csv
+      name: /optitrack/raw_entry
       config:
-        frame : hello
-      depends_on: 
-        serial: imu.orientation
+        filepath: "./data/OrinSync_Take 2026-08-05 03.34.38 PM.csv"
+        time: { keys: ["point_a_windows_time_ns"], type: epoch_ns}
+# A loader listens to a source and serializes the data for the other nodes to do work on
+loaders:
+  - type: position
+    name: /optitrack/position
+    config:
+      input_topic: /optitrack/raw_entry
+      format: [pos_x, pos_y, pos_z]
 
-    optitrack_view:
-      loader: 3DView
-      config:
-        frame : [0, 0, 1]
-        # flag : True
-        color : [0, 255, 0]
-        fill_mode: TransparentFillMajorWireframe
-        size : [0.2, 0.2, 0.2]
-      depends_on: 
-        position:     optitrack.position
-        orientation:  optitrack.orientation
+  - type: orientation
+    name: /optitrack/orientation
+    config:
+      input_topic: /optitrack/raw_entry
+      format: [rot_x, rot_y, rot_z, rot_w]
+
+# Filters change or delay the data before the visuals for some purpose
+# Below we are making sure the pose is transformed to the world coordinate frame and then combining the two outputs
+filters:
+  - type: position_frame_transform
+    name: /robot/position_sensor_to_world
+    config:
+      input_topic: /optitrack/position
+      transformation_matrix:
+        [[1, 0,  0, 0],
+         [0, 0, -1, 0],
+         [0, 1,  0, 0],
+         [0, 0,  0, 1]]
+
+  - type: orientation_frame_transform
+    name: /robot/orientation_sensor_to_world
+    config:
+      input_topic: /optitrack/orientation
+      rotation_matrix:
+        [[1, 0,  0],
+         [0, 0, -1],
+         [0, 1,  0]]
+
+  - type: approx_time_sync
+    name: /robot/pose_synced
+    config:
+      input_topics:
+        - /robot/position_sensor_to_world
+        - /robot/orientation_sensor_to_world
+      output_topic: /robot/pose
+    
+# Visuals are the sinks and take the finished data packet and displays it with rerun
+visuals:
+  - type: spatial_view
+    name: /robot/body
+    config:
+      input_topic: /robot/pose
+      size : [0.2, 0.2, 0.2]
+      color : [0, 255, 0]
+      fill : Transparent

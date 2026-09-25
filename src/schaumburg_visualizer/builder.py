@@ -1,0 +1,61 @@
+import yaml
+from pathlib import Path
+
+from .core import Broker, Node
+from .core.registry import get_registry
+
+from . import builtin # Causes the packages inside to be registered
+
+
+SECTIONS = ["sources", "loaders", "filters", "visuals"]
+
+class ConfigError(Exception):
+    """Error raised specifically when parsing the yaml to construct a visualization."""
+
+
+def load_pipeline(config_path: str | Path, broker : Broker) -> list[Node]:
+    config_path = Path(config_path)
+
+    with open(config_path, "r") as f:
+        config = yaml.safe_load(f) or {}
+
+    unknown_sections = set(config) - set(SECTIONS)
+
+    if unknown_sections:
+        raise ConfigError(
+                f"{config_path}: unknown top-level section(s) {sorted(unknown_sections)}. "
+                f"Valid sections: {SECTIONS}"
+                )
+
+    built: list[Node] = []
+    for section in SECTIONS:
+       registry = get_registry(section)
+       for i, entry in enumerate(config.get(section, [])):
+           built.append(
+                   _build_node(config_path, section, i, entry, registry, broker)
+                   )
+    return built
+
+def _build_node(config_path, section, index, entry, registry, broker) -> Node:
+    location = f"{config_path}:{section}[{index}]"
+    if "type" not in entry:
+        raise ConfigError(f"{location}: missing required 'type' field")
+    if "name" not in entry:
+        raise ConfigError(f"{location}: missing required 'name' field")
+
+    entry_type = entry["type"]
+    cls = registry.get(entry_type)
+    if cls is None:
+        available = ", ".join(sorted(registry)) or  "(none registered! check that builtin/ discovery ran.)"
+        raise ConfigError(
+                f"{location}: unknown {section[:-1]} type {entry_type!r}. Available: {available}"
+                )
+
+    raw_config = entry.get("config", {})
+    try:
+        return cls(entry["name"], broker, raw_config)
+    except Exception as e:
+        raise ConfigError(
+            f"{location}: failed to construct {entry_type!r} ({cls.__qualname__}) "
+            f"from config {raw_config}: {e}"
+        ) from e

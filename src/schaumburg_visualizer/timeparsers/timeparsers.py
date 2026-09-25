@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 from abc import ABC, abstractmethod
-from .domain_objects import Timestamp
+from ..messages.raw import Timestamp
 
 class TimeParser(ABC):
     """
@@ -12,14 +12,11 @@ class TimeParser(ABC):
     @abstractmethod
     def parse(self, value : Any) -> Timestamp:...
 
-# class SecondAndNanosecond(TimeParser):
-#     """Timestamp is already in nanoseconds."""
-
 class SecondAndNanoParser(TimeParser):
     def parse(self, value : Any) -> Timestamp:
         return int(value[0]) * 10**9 + int(value[1])
 
-class NanosecondParser(TimeParser):
+class NanoParser(TimeParser):
     def parse(self, value : Any) -> Timestamp:
         return int(value[0])
 
