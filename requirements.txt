@@ -2,3 +2,5 @@ rerun-sdk
 scipy
 numpy
 pyyaml
+networkx
+matplotlib
