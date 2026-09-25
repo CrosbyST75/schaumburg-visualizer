@@ -78,7 +78,7 @@ class Broker:
                     f"Topic '{topic}' has subscriber(s) {subs} but no publisher"
                 )
             if has_pub and not has_sub:
-                pubs = [p.owner.name for p in self.publishers[topic]]
+                pubs = [p.owner.entity_path for p in self.publishers[topic]]
                 warnings.append(
                     f"Topic '{topic}' has publisher(s) {pubs} but no subscriber"
                 )

@@ -19,7 +19,7 @@ class CSVDataSource(Node, DataSource):
         self.time_keys = time_keys
         self.time_parser = time_parser
         self.filepath = csv_filepath
-        self.pub = self.declare_publisher(f"{self.name}")
+        self.pub = self.declare_publisher(f"{self.entity_path}")
 
     async def start(self):
         import csv
@@ -39,7 +39,7 @@ class CSVDataSource(Node, DataSource):
                         timestamp_value
                         )
 
-                self.pub.publish(RawEntry(self.name, timestamp, dict(row)))
+                self.pub.publish(RawEntry(self.entity_path, timestamp, dict(row)))
                 await asyncio.sleep(0) # Do this to force the async func to cede time to the other sources.
 
 

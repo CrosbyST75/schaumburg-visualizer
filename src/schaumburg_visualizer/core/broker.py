@@ -70,10 +70,10 @@ class Broker:
         for topic, pubs in self.publishers.items():
             # List comprehension, retrieveing all the subscribers names from the topic set
             subscriber_names = {
-                    sub.owner.name for sub in self.subscribers.get(topic, [])
+                    sub.owner.entity_path for sub in self.subscribers.get(topic, [])
                     }
             for pub in pubs:
-                graph.setdefault(pub.owner.name, set()).update(subscriber_names)
+                graph.setdefault(pub.owner.entity_path, set()).update(subscriber_names)
 
         return graph
 
@@ -99,12 +99,12 @@ class Broker:
             has_sub = topic in self.subscribers and len(self.subscribers[topic]) > 0
 
             if not has_pub and has_sub:
-                subs = [s.owner.name for s in self.subscribers[topic]]
+                subs = [s.owner.entity_path for s in self.subscribers[topic]]
                 warnings.append(
                     f"Topic '{topic}' has subscriber(s) {subs} but no publisher"
                 )
             if has_pub and not has_sub:
-                pubs = [p.owner.name for p in self.publishers[topic]]
+                pubs = [p.owner.entity_path for p in self.publishers[topic]]
                 warnings.append(
                     f"Topic '{topic}' has publisher(s) {pubs} but no subscriber"
                 )

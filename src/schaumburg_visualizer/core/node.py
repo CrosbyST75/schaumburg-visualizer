@@ -9,7 +9,7 @@ class Node(ABC):
 
     A single node is an object that can publish and subscriber to other nodes through a Broker.
     """
-    def __init__(self, name : str, broker : Broker):
+    def __init__(self, entity_path : str, broker : Broker):
         """Creates a node class.
 
         Args:
@@ -17,7 +17,7 @@ class Node(ABC):
             broker : A global dependency injection that manages the routing of different Nodes.
         """
         self.broker = broker
-        self.name = name
+        self.entity_path = entity_path
 
         self.subscriptions : list[Subscription] = []
         self.publications : dict[str, Publisher] = {}

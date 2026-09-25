@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+import numpy as np
+from scipy.spatial.transform import Rotation as Rot
 from .raw import Timestamp
 
 @dataclass(frozen=True)
@@ -7,11 +9,23 @@ class Position:
     y : float
     z : float
     timestamp_ns: Timestamp
+    # Should probably make this a protocol
+    def to_homogenous_vector(self) -> np.ndarray:
+        return np.array([self.x, self.y, self.z, 1.0])
+
 
 @dataclass(frozen=True)
 class Orientation:
-    x : float
-    y : float
-    z : float
-    w : float
+    x: float
+    y: float
+    z: float
+    w: float
     timestamp_ns: Timestamp
+
+    def to_rotation_matrix(self) -> np.ndarray:
+        return Rot.from_quat([self.x, self.y, self.z, self.w]).as_matrix()
+
+    @classmethod
+    def from_rotation_matrix(cls, R: np.ndarray, timestamp_ns: Timestamp) -> "Orientation":
+        x, y, z, w = Rot.from_matrix(R).as_quat()
+        return cls(x=x, y=y, z=z, w=w, timestamp_ns=timestamp_ns)

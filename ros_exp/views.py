@@ -9,7 +9,7 @@ class Spatial_View(Node):
         self.declare_subscription(input_topic, self.callback)
         
         rr.log(
-                self.name,
+                self.entity_path,
                 rr.Boxes3D(half_sizes=[0.2, 0.2, 0.2],
                            colors=[255, 0, 0],
                            fill_mode=rr.components.FillMode.Solid),

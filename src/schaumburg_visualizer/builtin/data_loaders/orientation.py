@@ -10,7 +10,7 @@ class OrientationLoader(Node):
     def __init__(self, topic_name : str, broker : Broker, format):
         super().__init__(topic_name, broker)
         self.format = format
-        self.pub = self.declare_publisher(f"{self.name}")
+        self.pub = self.declare_publisher(f"{self.entity_path}")
 
     @override
     def handle_message(self, message : RawEntry):
