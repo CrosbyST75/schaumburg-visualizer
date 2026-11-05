@@ -50,3 +50,15 @@ class Orientation:
 
     def get_time_ns(self) -> int:
         return self.timestamp_ns
+
+@dataclass(frozen=True)
+class Point:
+    data: float
+    data_name: str
+    timestamp_ns: Timestamp
+
+    def serialize(self) -> dict[str, float]:
+        return {self.data_name: self.data}
+
+    def get_time_ns(self) -> int:
+        return self.timestamp_ns

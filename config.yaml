@@ -100,6 +100,7 @@ filters:
         - /robot/imu_sensor_to_world
         - /robot/orientation_sensor_to_world
       output_topic: /robot/orientation_errors
+
 # Visuals are the sinks and take the finished data packet and displays it with rerun
 visuals:
   - type: spatial_view
@@ -133,11 +134,23 @@ visuals:
     config:
       input_topic: /robot/imu_sensor_to_world
 
+  - type: time_series
+    name: /report/lag_ms
+    config:
+      input_topic: /report/lag
+
 # This section are nodes that create an end of file report to look at later
 reports:
   - type: rmse
-    name: /rmse/report
+    name: /report/rmse
     config:
       sync_node: "/robot/orientation_errors"
     
 
+  - type: lag_estimation
+    name: /report/lag
+    config:
+      input_topic: "/robot/orientation_errors"
+      window_s: 10
+      hops_s: 0.5
+      

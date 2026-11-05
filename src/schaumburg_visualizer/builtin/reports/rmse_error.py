@@ -51,4 +51,6 @@ class RMSE(Node, Report):
 
         # The writing sections
         with open(filepath, "a") as file:
-            file.write(f"RMSE : {out} degrees")
+            file.write(f"========================\n")
+            file.write(f"RMSE : {out:.2f} degrees\n")
+            file.write(f"========================\n")

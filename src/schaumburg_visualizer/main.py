@@ -60,5 +60,6 @@ if __name__ == "__main__":
         run_sources(sources)
     )  # Ignore error the list comprehension ensures it is datasource protocols
     test = Path("Test.txt")
+    with open(test, "w") as file:...
     for r in reports:
         r.render_report(test)
