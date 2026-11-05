@@ -35,6 +35,7 @@ loaders:
 # Filters change or delay the data before the visuals for some purpose
 # Below we are making sure the pose is transformed to the world coordinate frame and then combining the two outputs
 filters:
+
   - type: position_frame_transform
     name: /robot/position_sensor_to_world
     config:
@@ -46,13 +47,34 @@ filters:
          [0, 0,  0, 1]]
 
   - type: orientation_frame_transform
-    name: /robot/orientation_sensor_to_world
+    name: /robot/orientation_sensor_to_world_pre
     config:
       input_topic: /optitrack/orientation
+      side : left
       rotation_matrix:
         [[1, 0,  0],
          [0, 0, -1],
          [0, 1,  0]]
+
+  - type: orientation_frame_transform
+    name: /robot/orientation_sensor_to_world
+    config:
+      input_topic: /robot/orientation_sensor_to_world_pre
+      side : right
+      rotation_matrix:
+        [[1, 0,  0],
+         [0, -1,  0],
+         [0,  0,  -1]]
+
+  - type: orientation_frame_transform
+    name: /robot/imu_sensor_to_world
+    config:
+      input_topic: /imu/orientation
+      side : right
+      rotation_matrix:
+        [[0, 0,1],
+         [0, 1, 0],
+         [-1, 0, 0]]
 
   - type: approx_time_sync
     name: /robot/pose_synced
@@ -62,6 +84,14 @@ filters:
         - /robot/orientation_sensor_to_world
       output_topic: /robot/pose
     
+
+  - type: approx_time_sync
+    name: /robot/imu_pose_synced
+    config:
+      input_topics:
+        - /robot/position_sensor_to_world
+        - /robot/imu_sensor_to_world
+      output_topic: /robot/pose_imu
 # Visuals are the sinks and take the finished data packet and displays it with rerun
 visuals:
   - type: spatial_view
@@ -72,12 +102,29 @@ visuals:
       color : [0, 255, 0]
       fill : Transparent
 
-  - type: time_series
-    name: /robot/ground_truth/position
+  - type: spatial_view
+    name: /robot/imu_body
     config:
-      input_topic: /robot/position_sensor_to_world
+      input_topic: /robot/pose_imu
+      size : [0.2, 0.2, 0.2]
+      color : [255, 0, 0]
+      fill : Transparent
+
+  - type: time_series
+    name: /robot/ground_truth/orientation
+    config:
+      input_topic: /robot/orientation_sensor_to_world
         
+  # - type: time_series
+  #   name: /robot/imu/orientation_sensor
+  #   config:
+  #     input_topic: /imu/orientation
+
   - type: time_series
     name: /robot/imu/orientation
     config:
-      input_topic: /imu/orientation
+      input_topic: /robot/imu_sensor_to_world
+
+# This section are nodes that create an end of file report to look at later
+report:
+

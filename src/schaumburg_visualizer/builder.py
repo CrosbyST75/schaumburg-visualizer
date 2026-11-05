@@ -12,7 +12,6 @@ SECTIONS = ["sources", "loaders", "filters", "visuals"]
 class ConfigError(Exception):
     """Error raised specifically when parsing the yaml to construct a visualization."""
 
-
 def load_pipeline(config_path: str | Path, broker : Broker) -> list[Node]:
     config_path = Path(config_path)
 

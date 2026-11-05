@@ -1,33 +1,40 @@
 import argparse
-from src.schaumburg_visualizer.builtin.sinks.base import View
 import asyncio
+
+import numpy as np
 import rerun as rr
 import rerun.blueprint as rrb
-import numpy as np
+
+from src.schaumburg_visualizer.builtin.sinks.base import View
 
 from .builder import load_pipeline
-from .graph_render import render_dependency_graph
-from .core.broker import Broker
 from .builtin.sources.base import DataSource
+from .core.broker import Broker
+from .graph_render import render_dependency_graph
 
-async def run_sources(sources : list[DataSource]):
+
+async def run_sources(sources: list[DataSource]):
     await asyncio.gather(*(source.start() for source in sources))
 
+
 def parse_args():
-    parser= argparse.ArgumentParser(description="Starts up a robotics visualizer based on a config file.")
+    parser = argparse.ArgumentParser(
+        description="Starts up a robotics visualizer based on a config file."
+    )
     parser.add_argument("config_file", help="Config file to build visual DAG")
-    parser.add_argument("-g", help="generates a graph of the pipeline.", action="store_true")
+    parser.add_argument(
+        "-g", help="generates a graph of the pipeline.", action="store_true"
+    )
     return parser.parse_args()
 
 
 if __name__ == "__main__":
-
     rr.init("demo", spawn=True)
     rr.log("/", rr.ViewCoordinates.RIGHT_HAND_Z_UP, static=True)
     broker = Broker()
 
     args = parse_args()
-    
+
     nodes = load_pipeline(args.config_file, broker)
 
     warnings = broker.validate()
@@ -39,7 +46,6 @@ if __name__ == "__main__":
         path = render_dependency_graph(graph, output_path="pipeline_graph.svg")
         print(f"Wrote dependency graph to {path}")
 
-
     sources = [n for n in nodes if isinstance(n, DataSource)]
     visuals = [n for n in nodes if isinstance(n, View)]
 
@@ -47,4 +53,6 @@ if __name__ == "__main__":
     blueprint = rrb.Blueprint(rrb.Grid(*views))
     rr.send_blueprint(blueprint)
 
-    asyncio.run(run_sources(sources)) # Ignore error the list comprehension ensures it is datasource protocols
+    asyncio.run(
+        run_sources(sources)
+    )  # Ignore error the list comprehension ensures it is datasource protocols
