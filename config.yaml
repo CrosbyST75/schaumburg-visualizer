@@ -92,6 +92,14 @@ filters:
         - /robot/position_sensor_to_world
         - /robot/imu_sensor_to_world
       output_topic: /robot/pose_imu
+
+  - type: approx_time_sync
+    name: /robot/orientation_error
+    config:
+      input_topics:
+        - /robot/imu_sensor_to_world
+        - /robot/orientation_sensor_to_world
+      output_topic: /robot/orientation_errors
 # Visuals are the sinks and take the finished data packet and displays it with rerun
 visuals:
   - type: spatial_view
@@ -126,5 +134,10 @@ visuals:
       input_topic: /robot/imu_sensor_to_world
 
 # This section are nodes that create an end of file report to look at later
-report:
+reports:
+  - type: rmse
+    name: /rmse/report
+    config:
+      sync_node: "/robot/orientation_errors"
+    
 

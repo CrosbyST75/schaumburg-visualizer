@@ -1,0 +1,2 @@
+# Report Nodes
+Nodes in the report section act in a similar role to the view nodes but collect data for text display. The main use case of these kind of nodes would be for creating a sheet of specific types of errors and diagnostics that would be useful to have one document expressing. Similar to View Nodes a report node must fullfill a contract, where ontop of the Node contract, they must be able to render themself onto the txt with a function call

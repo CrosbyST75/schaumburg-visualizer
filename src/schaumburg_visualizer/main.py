@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+from pathlib import Path
 
 import numpy as np
 import rerun as rr
@@ -8,6 +9,7 @@ import rerun.blueprint as rrb
 from src.schaumburg_visualizer.builtin.sinks.base import View
 
 from .builder import load_pipeline
+from .builtin.reports.base import Report
 from .builtin.sources.base import DataSource
 from .core.broker import Broker
 from .graph_render import render_dependency_graph
@@ -48,6 +50,7 @@ if __name__ == "__main__":
 
     sources = [n for n in nodes if isinstance(n, DataSource)]
     visuals = [n for n in nodes if isinstance(n, View)]
+    reports = [n for n in nodes if isinstance(n, Report)]
 
     views = [v.blueprint() for v in visuals]
     blueprint = rrb.Blueprint(rrb.Grid(*views))
@@ -56,3 +59,6 @@ if __name__ == "__main__":
     asyncio.run(
         run_sources(sources)
     )  # Ignore error the list comprehension ensures it is datasource protocols
+    test = Path("Test.txt")
+    for r in reports:
+        r.render_report(test)

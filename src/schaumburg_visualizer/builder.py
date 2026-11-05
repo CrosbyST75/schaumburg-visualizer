@@ -1,18 +1,19 @@
-import yaml
 from pathlib import Path
 
+import yaml
+
+from . import builtin  # Causes the packages inside to be registered
 from .core import Broker, Node
 from .core.registry import get_registry
 
-from . import builtin # Causes the packages inside to be registered
+SECTIONS = ["sources", "loaders", "filters", "visuals", "reports"]
 
-
-SECTIONS = ["sources", "loaders", "filters", "visuals"]
 
 class ConfigError(Exception):
     """Error raised specifically when parsing the yaml to construct a visualization."""
 
-def load_pipeline(config_path: str | Path, broker : Broker) -> list[Node]:
+
+def load_pipeline(config_path: str | Path, broker: Broker) -> list[Node]:
     config_path = Path(config_path)
 
     with open(config_path, "r") as f:
@@ -22,18 +23,19 @@ def load_pipeline(config_path: str | Path, broker : Broker) -> list[Node]:
 
     if unknown_sections:
         raise ConfigError(
-                f"{config_path}: unknown top-level section(s) {sorted(unknown_sections)}. "
-                f"Valid sections: {SECTIONS}"
-                )
+            f"{config_path}: unknown top-level section(s) {sorted(unknown_sections)}. "
+            f"Valid sections: {SECTIONS}"
+        )
 
     built: list[Node] = []
     for section in SECTIONS:
-       registry = get_registry(section)
-       for i, entry in enumerate(config.get(section, [])):
-           built.append(
-                   _build_node(config_path, section, i, entry, registry, broker)
-                   )
+        registry = get_registry(section)
+        if config.get(section, []) is None:
+            continue
+        for i, entry in enumerate(config.get(section, [])):
+            built.append(_build_node(config_path, section, i, entry, registry, broker))
     return built
+
 
 def _build_node(config_path, section, index, entry, registry, broker) -> Node:
     location = f"{config_path}:{section}[{index}]"
@@ -45,10 +47,13 @@ def _build_node(config_path, section, index, entry, registry, broker) -> Node:
     entry_type = entry["type"]
     cls = registry.get(entry_type)
     if cls is None:
-        available = ", ".join(sorted(registry)) or  "(none registered! check that builtin/ discovery ran.)"
+        available = (
+            ", ".join(sorted(registry))
+            or "(none registered! check that builtin/ discovery ran.)"
+        )
         raise ConfigError(
-                f"{location}: unknown {section[:-1]} type {entry_type!r}. Available: {available}"
-                )
+            f"{location}: unknown {section[:-1]} type {entry_type!r}. Available: {available}"
+        )
 
     raw_config = entry.get("config", {})
     try:
