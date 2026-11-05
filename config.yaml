@@ -66,15 +66,36 @@ filters:
          [0, -1,  0],
          [0,  0,  -1]]
 
+  # Magic number should fix later
   - type: orientation_frame_transform
-    name: /robot/imu_sensor_to_world
+    name: /robot/imu_sensor_to_world_pre_pre
     config:
       input_topic: /imu/orientation
+      side : left
+      rotation_matrix:
+        [[-0.29, -0.96,0],
+         [0.96,-0.29, 0],
+         [0,      0, 1]]
+
+  - type: orientation_frame_transform
+    name: /robot/imu_sensor_to_world_pre
+    config:
+      input_topic: /robot/imu_sensor_to_world_pre_pre
       side : right
       rotation_matrix:
         [[0, 0,1],
          [0, 1, 0],
          [-1, 0, 0]]
+
+  - type: orientation_frame_transform
+    name: /robot/imu_sensor_to_world
+    config:
+      input_topic: /robot/imu_sensor_to_world_pre
+      side : right
+      rotation_matrix:
+        [[0, 1, 0],
+         [-1, 0, 0],
+         [0, 0, 1]]
 
   - type: approx_time_sync
     name: /robot/pose_synced
@@ -152,5 +173,14 @@ reports:
     config:
       input_topic: "/robot/orientation_errors"
       window_s: 10
-      hops_s: 0.5
+      hops_s: 1
       
+  - type: csv_out
+    name: ism6hg256x
+    config:
+      input_topic: "/robot/imu_sensor_to_world"
+
+  - type: csv_out
+    name: OrinSync_Take
+    config:
+      input_topic: "/robot/orientation_sensor_to_world"
