@@ -73,9 +73,9 @@ filters:
       input_topic: /imu/orientation
       side : left
       rotation_matrix:
-        [[-0.29, -0.96,0],
-         [0.96,-0.29, 0],
-         [0,      0, 1]]
+        [[-0.2924, -0.9563, 0],
+         [ 0.9563, -0.2924, 0],
+         [ 0,       0,      1]]
 
   - type: orientation_frame_transform
     name: /robot/imu_sensor_to_world_pre
