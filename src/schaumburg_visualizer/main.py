@@ -7,6 +7,7 @@ import rerun as rr
 import rerun.blueprint as rrb
 
 from src.schaumburg_visualizer.builtin.sinks.base import View
+from src.schaumburg_visualizer.utils.fpdf_wrapper import FpdfBuilder
 
 from .builder import load_pipeline
 from .builtin.reports.base import Report
@@ -59,7 +60,18 @@ if __name__ == "__main__":
     asyncio.run(
         run_sources(sources)
     )  # Ignore error the list comprehension ensures it is datasource protocols
-    test = Path("Test.txt")
-    with open(test, "w") as file:...
+
+    # Construct report
+    doc = FpdfBuilder(
+        "HSB Humanoid Validation Report",
+        "Generated from the Schaumburg Visualizer Program",
+    )
+
     for r in reports:
-        r.render_report(test)
+        r.render_section(doc)
+    doc.save(Path("report.pdf"))
+
+    # test = Path("Test.txt")
+    # with open(test, "w") as file:...
+    # for r in reports:
+    #     r.render_report(test)

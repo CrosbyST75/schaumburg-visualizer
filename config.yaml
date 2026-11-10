@@ -168,19 +168,19 @@ reports:
       sync_node: "/robot/orientation_errors"
     
 
-  - type: lag_estimation
-    name: /report/lag
-    config:
-      input_topic: "/robot/orientation_errors"
-      window_s: 10
-      hops_s: 1
+  # - type: lag_estimation
+  #   name: /report/lag
+  #   config:
+  #     input_topic: "/robot/orientation_errors"
+  #     window_s: 10
+  #     hops_s: 1
       
-  - type: csv_out
-    name: ism6hg256x
-    config:
-      input_topic: "/robot/imu_sensor_to_world"
-
-  - type: csv_out
-    name: OrinSync_Take
-    config:
-      input_topic: "/robot/orientation_sensor_to_world"
+  # - type: csv_out
+  #   name: ism6hg256x
+  #   config:
+  #     input_topic: "/robot/imu_sensor_to_world"
+  #
+  # - type: csv_out
+  #   name: OrinSync_Take
+  #   config:
+  #     input_topic: "/robot/orientation_sensor_to_world"
