@@ -38,7 +38,9 @@ if __name__ == "__main__":
 
     args = parse_args()
 
-    nodes = load_pipeline(args.config_file, broker)
+    nodes, layout = load_pipeline(args.config_file, broker)
+    if layout is None:
+        raise RuntimeError("Layout cannot be None")
 
     warnings = broker.validate()
     for w in warnings:
@@ -50,12 +52,12 @@ if __name__ == "__main__":
         print(f"Wrote dependency graph to {path}")
 
     sources = [n for n in nodes if isinstance(n, DataSource)]
-    visuals = [n for n in nodes if isinstance(n, View)]
+    # visuals = [n for n in nodes if isinstance(n, View)]
     reports = [n for n in nodes if isinstance(n, Report)]
 
-    views = [v.blueprint() for v in visuals]
-    blueprint = rrb.Blueprint(rrb.Grid(*views))
-    rr.send_blueprint(blueprint)
+    # views = [v.blueprint() for v in visuals]
+    # blueprint = rrb.Blueprint(rrb.Grid(*views))
+    rr.send_blueprint(layout)
 
     asyncio.run(
         run_sources(sources)

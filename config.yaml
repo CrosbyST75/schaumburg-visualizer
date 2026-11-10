@@ -124,60 +124,50 @@ filters:
 
 # Visuals are the sinks and take the finished data packet and displays it with rerun
 visuals:
-  - type: spatial_view
-    name: /robot
-    config:
-      # Defines the types of objects we want rendered in this scene
-      objects:
-        - type: cube
-          name: /robot/body
-          config:
-            input_topic: /robot/pose
-            size : [0.2, 0.2, 0.2]
-            color : [0, 255, 0]
-            fill : Transparent
-        - type: cube
-          name: /robot/imu_body
-          config:
-            size : [0.2, 0.2, 0.2]
-            color : [255, 0, 0]
-            fill : Transparent
-        
-  - type: spatial_view
-    name: /robot/body
-    config:
-      input_topic: /robot/pose
-      size : [0.2, 0.2, 0.2]
-      color : [0, 255, 0]
-      fill : Transparent
+  nodes:
+    - type: cube
+      name: /robot/body
+      config:
+        input_topic: /robot/pose
+        size : [0.2, 0.2, 0.2]
+        color : [0, 255, 0]
+        fill : Transparent
 
-  - type: spatial_view
-    name: /robot/imu_body
-    config:
-      input_topic: /robot/pose_imu
-      size : [0.2, 0.2, 0.2]
-      color : [255, 0, 0]
-      fill : Transparent
+    - type: cube
+      name: /robot/imu_body
+      config:
+        input_topic: /robot/pose_imu
+        size : [0.2, 0.2, 0.2]
+        color : [255, 0, 0]
+        fill : Transparent
+    
+    - type: time_series
+      name: /robot/ground_truth/orientation
+      config:
+        input_topic: /robot/orientation_sensor_to_world
 
-  - type: time_series
-    name: /robot/ground_truth/orientation
-    config:
-      input_topic: /robot/orientation_sensor_to_world
-        
-  # - type: time_series
-  #   name: /robot/imu/orientation_sensor
-  #   config:
-  #     input_topic: /imu/orientation
+    - type: time_series
+      name: /robot/imu/orientation
+      config:
+        input_topic: /robot/imu_sensor_to_world
 
-  - type: time_series
-    name: /robot/imu/orientation
-    config:
-      input_topic: /robot/imu_sensor_to_world
+  layout:
+    - type: vertical
+      contents:
+        - type: spatial3d
+          name: World
+          contents:
+            - "/robot/body"
+            - "/robot/imu_body"
 
-  - type: time_series
-    name: /report/lag_ms
-    config:
-      input_topic: /report/lag
+        - type: horizontal
+          contents:
+            - type: timeseries
+              contents:
+                - "/robot/ground_truth/orientation"
+            - type: timeseries
+              contents: 
+                - "/robot/imu/orientation"
 
 # This section are nodes that create an end of file report to look at later
 reports:

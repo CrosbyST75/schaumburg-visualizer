@@ -1,6 +1,7 @@
+from src.schaumburg_visualizer.utils.rerun_layout_manager import Blueprint_Factory
 from typing import List
 from pathlib import Path
-
+import rerun.blueprint as rrb 
 import yaml
 
 from . import builtin  # Causes the packages inside to be registered
@@ -14,9 +15,9 @@ class ConfigError(Exception):
     """Error raised specifically when parsing the yaml to construct a visualization."""
 
 
-def load_pipeline(config_path: str | Path, broker: Broker) -> list[Node]:
+def load_pipeline(config_path: str | Path, broker: Broker) -> tuple[list[Node], rrb.Blueprint | None]:
     config_path = Path(config_path)
-
+    layout = None
     with open(config_path, "r") as f:
         config = yaml.safe_load(f) or {}
 
@@ -33,9 +34,14 @@ def load_pipeline(config_path: str | Path, broker: Broker) -> list[Node]:
         registry = get_registry(section)
         if config.get(section, []) is None:
             continue
-        for i, entry in enumerate(config.get(section, [])):
+
+        section_items = config.get(section, [])
+        if section == "visuals":
+            layout = Blueprint_Factory().from_cfg(cfg=config.get(section, {}))
+            section_items = section_items.get("nodes", [])
+        for i, entry in enumerate(section_items):
             built.extend(_build_node(config_path, section, i, entry, registry, broker))
-    return built
+    return built, layout
 
 
 def _build_node(config_path, section, index, entry, registry, broker) -> List[Node]:
@@ -59,7 +65,7 @@ def _build_node(config_path, section, index, entry, registry, broker) -> List[No
 
     raw_config = entry.get("config", {})
     # Check for children if so iterate through them and add to built_list
-    children = raw_config.get("objects", [])
+    children = raw_config.get("children", [])
     for i, child in enumerate(children):
         nodes.extend(_build_node(config_path, section, i, child, registry, broker))
     try:
