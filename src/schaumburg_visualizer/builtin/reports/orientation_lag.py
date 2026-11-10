@@ -37,7 +37,7 @@ class LagEstimator(Node, Report):
     def handle_message(self, message):
         self._on_pair(*message)
 
-    def render_report(self, builder: ReportBuilder):
+    def render_report(self, builder: ReportBuilder):...
         # with open(filepath, "a") as file:
         #     accepted = [e.lag_ms for e in self.estimates if e.accepted]
         #     if not accepted:

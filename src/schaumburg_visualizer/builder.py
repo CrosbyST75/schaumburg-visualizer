@@ -1,3 +1,4 @@
+from typing import List
 from pathlib import Path
 
 import yaml
@@ -33,17 +34,18 @@ def load_pipeline(config_path: str | Path, broker: Broker) -> list[Node]:
         if config.get(section, []) is None:
             continue
         for i, entry in enumerate(config.get(section, [])):
-            built.append(_build_node(config_path, section, i, entry, registry, broker))
+            built.extend(_build_node(config_path, section, i, entry, registry, broker))
     return built
 
 
-def _build_node(config_path, section, index, entry, registry, broker) -> Node:
+def _build_node(config_path, section, index, entry, registry, broker) -> List[Node]:
     location = f"{config_path}:{section}[{index}]"
     if "type" not in entry:
         raise ConfigError(f"{location}: missing required 'type' field")
     if "name" not in entry:
         raise ConfigError(f"{location}: missing required 'name' field")
 
+    nodes : List[Node] = []
     entry_type = entry["type"]
     cls = registry.get(entry_type)
     if cls is None:
@@ -56,8 +58,13 @@ def _build_node(config_path, section, index, entry, registry, broker) -> Node:
         )
 
     raw_config = entry.get("config", {})
+    # Check for children if so iterate through them and add to built_list
+    children = raw_config.get("objects", [])
+    for i, child in enumerate(children):
+        nodes.extend(_build_node(config_path, section, i, child, registry, broker))
     try:
-        return cls(entry["name"], broker, raw_config)
+        nodes.append(cls(entry["name"], broker, raw_config))
+        return nodes
     except Exception as e:
         raise ConfigError(
             f"{location}: failed to construct {entry_type!r} ({cls.__qualname__}) "
